@@ -1,6 +1,8 @@
 import { staleOfferResponse } from './deals-freshness.js';
 import { legacyRedirectResponse } from './legacy-redirects.js';
 import { blogBatchKey } from "./blog-kv-hash.js";
+import { EmailMessage } from "cloudflare:email";
+import { handleContact } from "./contact.js";
 
 // ecudocs.com front door.
 // - /blog/<id>-<slug> post pages are served from KV (batched, written at
@@ -13,6 +15,9 @@ export default {
     const stale = staleOfferResponse(request); if (stale) return stale;
     const legacy = legacyRedirectResponse(request); if (legacy) return legacy;
     const url = new URL(request.url);
+    if (url.pathname === "/api/contact") {
+      return handleContact(request, { env, makeMessage: (from, to, raw) => new EmailMessage(from, to, raw) });
+    }
     const m = url.pathname.match(/^\/blog\/([^\/.]+)\/?(?:index\.html)?$/);
     if (m && !/^\d+$/.test(m[1])) {
       const slug = m[1];
