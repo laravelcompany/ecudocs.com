@@ -26,4 +26,9 @@ const qa = defineCollection({
   schema: qaPostSchema,
 });
 
-export const collections = { manuals, qa };
+const howto = defineCollection({
+  loader: glob({ pattern: '**/*.json', base: './ecuforum/ecuedit_forum_backup/json' }),
+  schema: qaPostSchema,
+});
+
+export const collections = { manuals, qa, howto };
