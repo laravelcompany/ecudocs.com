@@ -9,13 +9,13 @@ const active = (url) => path === url || (url !== '/' && path.startsWith(url + '/
 <header class="ecu-header">
   <nav class="ecu-nav" aria-label="Main navigation">
     <a class="ecu-brand" href="/" aria-label="ECUDocs home">ECU<span>Docs</span></a>
-    <div class="ecu-actions"><a href="/deals" class="ecu-deals" aria-current={active('/deals') ? 'page' : undefined}>Deals</a><a href="/contact" class="ecu-support">Get Support</a></div>
+    <div class="ecu-actions"><a href="/deals/" class="ecu-deals" aria-current={active('/deals') ? 'page' : undefined}>Deals</a><a href="/contact/" class="ecu-support">Get Support</a></div>
     <details class="ecu-menu" open>
       <summary>Menu <span aria-hidden="true">☰</span></summary>
       <div class="ecu-menu-links">
         <a href="/" aria-current={path === '/' ? 'page' : undefined}>Home</a>
         {groups.map(group => <details class="ecu-group"><summary class:list={{selected: group.links.some(([url]) => active(url))}}>{group.title}<span aria-hidden="true">⌄</span></summary><ul>{group.links.map(([url, label]) => <li><a href={url} aria-current={active(url) ? 'page' : undefined}>{label}</a></li>)}</ul></details>)}
-        <a href="/marketplace" aria-current={active('/marketplace') ? 'page' : undefined}>Marketplace</a>
+        <a href="/marketplace/" aria-current={active('/marketplace') ? 'page' : undefined}>Marketplace</a>
       </div>
     </details>
   </nav>
