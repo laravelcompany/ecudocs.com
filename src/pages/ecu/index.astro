@@ -77,7 +77,7 @@ const allEcusMeta = allEcus.map(file => {
       <div id="ecuGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
         {ecus.map(({ slug, file, data }) => (
           <a 
-            href={`/ecu/${slug}`} 
+            href={`/ecu/${slug}/`} 
             class="group bg-white dark:bg-charcoal-800 p-6 rounded-2xl shadow-sm border border-gray-100 dark:border-charcoal-700 hover:shadow-xl hover:-translate-y-1 transition-all"
             data-search={(`${data.ecuname || file.replace('.json', '')} ${data.obd?.protocol || ''} ${data.obd?.baudrate || ''}`).toLowerCase()}
           >
@@ -113,11 +113,11 @@ const allEcusMeta = allEcus.map(file => {
       <!-- Pagination -->
       <div id="pagination" class="mt-16 flex justify-center items-center gap-4">
         {currentPage > 1 && (
-          <a href={`/ecu?page=${currentPage - 1}${searchQuery ? `&q=${searchQuery}` : ''}`} class="px-6 py-3 rounded-xl bg-white dark:bg-charcoal-800 font-bold text-sm shadow-sm border border-gray-200 dark:border-charcoal-700 hover:bg-gray-50 transition-colors">← Earlier</a>
+          <a href={`/ecu/?page=${currentPage - 1}${searchQuery ? `&q=${searchQuery}` : ''}`} class="px-6 py-3 rounded-xl bg-white dark:bg-charcoal-800 font-bold text-sm shadow-sm border border-gray-200 dark:border-charcoal-700 hover:bg-gray-50 transition-colors">← Earlier</a>
         )}
         <span class="text-xs font-black uppercase tracking-widest text-gray-400">Page {currentPage} of {totalPages}</span>
         {currentPage < totalPages && (
-          <a href={`/ecu?page=${currentPage + 1}${searchQuery ? `&q=${searchQuery}` : ''}`} class="px-6 py-3 rounded-xl bg-white dark:bg-charcoal-800 font-bold text-sm shadow-sm border border-gray-200 dark:border-charcoal-700 hover:bg-gray-50 transition-colors">Later →</a>
+          <a href={`/ecu/?page=${currentPage + 1}${searchQuery ? `&q=${searchQuery}` : ''}`} class="px-6 py-3 rounded-xl bg-white dark:bg-charcoal-800 font-bold text-sm shadow-sm border border-gray-200 dark:border-charcoal-700 hover:bg-gray-50 transition-colors">Later →</a>
         )}
       </div>
     </div>
@@ -151,7 +151,7 @@ const allEcusMeta = allEcus.map(file => {
       }
 
       ecuGrid.innerHTML = pageEcus.map(ecu => `
-        <a href="/ecu/${ecu.slug}" class="group bg-white dark:bg-charcoal-800 p-6 rounded-2xl shadow-sm border border-gray-100 dark:border-charcoal-700 hover:shadow-xl hover:-translate-y-1 transition-all">
+        <a href="/ecu/${ecu.slug}/" class="group bg-white dark:bg-charcoal-800 p-6 rounded-2xl shadow-sm border border-gray-100 dark:border-charcoal-700 hover:shadow-xl hover:-translate-y-1 transition-all">
           <div class="mb-4">
             <span class="text-[10px] font-black uppercase tracking-widest text-tomato-500 mb-1 block">Hardware Config</span>
             <h3 class="text-lg font-black text-gray-900 dark:text-white group-hover:text-tomato-500 transition-colors">${ecu.ecuname}</h3>
