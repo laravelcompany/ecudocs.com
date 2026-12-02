@@ -7,7 +7,7 @@ export function getStaticPaths() {
   return products.map((p) => ({ params: { category: p.category, item_id: itemSlug(p.item_id) }, props: { p } }));
 }
 const { p } = Astro.props;
-const canonical = `https://ecudocs.com/deals/${p.category}//${itemSlug(p.item_id)}`;
+const canonical = `https://ecudocs.com/deals/${p.category}/${itemSlug(p.item_id)}/`;
 const ld = {
   '@context': 'https://schema.org', '@type': 'Product', name: p.title, ...(p.image_url && { image: p.image_url }), url: canonical,
   offers: { '@type': 'Offer', price: p.price, priceCurrency: p.currency, url: p.affiliate_url,

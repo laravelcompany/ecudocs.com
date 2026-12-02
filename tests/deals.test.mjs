@@ -27,7 +27,7 @@ for (const p of products) {
   test(`detail ${p.item_id}`, () => {
     assert.ok(existsSync(join(dist, path)), `${path} missing`);
     const html = read(path);
-    assert.ok(html.includes(`href="https://ecudocs.com/deals/${p.category}/${itemSlug(p.item_id)}"`), 'canonical');
+    assert.ok(html.includes(`href="https://ecudocs.com/deals/${p.category}/${itemSlug(p.item_id)}/"`), 'canonical');
     assert.match(html, /rel="sponsored nofollow noopener"/);
     assert.ok(html.includes(p.affiliate_url.replace(/&/g, '&#38;')) || html.includes(p.affiliate_url) , 'affiliate url preserved');
     assert.match(html, /earns a commission/);
