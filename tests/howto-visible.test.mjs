@@ -37,5 +37,5 @@ test('guide pages were generated and are readable', () => {
 
 test('nav and footer link to how-to on the homepage', () => {
   const home = readFileSync(join(root, 'dist', 'index.html'), 'utf8');
-  assert.ok((home.match(/href="\/how-to"/g) ?? []).length >= 2);
+  assert.ok((home.match(/href="\/how-to\/?"/g) ?? []).length >= 2);
 });
