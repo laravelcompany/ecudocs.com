@@ -1,0 +1,67 @@
+---
+// Full-screen announcement: the Android app is back on Google Play.
+// Closing it (X, Escape, or "Maybe later") only closes it. The only link to Google Play is the
+// explicit "Get it on Google Play" button. Shown once per visitor (localStorage).
+const playUrl = 'https://play.google.com/store/apps/details?id=app.bmwtutorials.com';
+---
+
+<div id="app-announce" class="app-announce" role="dialog" aria-modal="true" aria-labelledby="app-announce-title" hidden>
+  <button type="button" class="app-announce-close" data-app-announce-close aria-label="Close announcement">&times;</button>
+  <div class="app-announce-card">
+    <div class="app-announce-badge" aria-hidden="true">E</div>
+    <p class="app-announce-kicker">Ecu Docs for Android</p>
+    <h2 id="app-announce-title">Ecu Docs is on Google Play</h2>
+    <p class="app-announce-copy">
+      The Ecu Docs app is on Google Play. ECU pinouts, ECU profiles and repair articles, and it all works offline.
+    </p>
+    <a class="app-announce-cta" href={playUrl} rel="noopener">Get it on Google Play</a>
+    <button type="button" class="app-announce-later" data-app-announce-close>Maybe later</button>
+  </div>
+</div>
+
+<style is:global>
+  .app-announce { position: fixed; inset: 0; z-index: 2147483000; display: flex; align-items: center; justify-content: center;
+    padding: 24px; background: radial-gradient(1200px 600px at 20% 0%, #3a1710 0%, #0c0d0c 60%); color: #fff; overflow-y: auto; }
+  .app-announce[hidden] { display: none; }
+  .app-announce-close { position: absolute; top: 16px; right: 16px; width: 48px; height: 48px; border-radius: 9999px; border: 1px solid rgba(255,255,255,.25);
+    background: rgba(255,255,255,.08); color: #fff; font-size: 32px; line-height: 1; cursor: pointer; }
+  .app-announce-close:hover, .app-announce-close:focus-visible { background: rgba(255,255,255,.2); outline: 2px solid #fea090; outline-offset: 2px; }
+  .app-announce-card { max-width: 560px; width: 100%; text-align: center; }
+  .app-announce-badge { width: 96px; height: 96px; margin: 0 auto 20px; display: flex; align-items: center; justify-content: center; font-size: 56px; font-weight: 800;
+    background: linear-gradient(135deg, #fd6043, #c21f00); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+  .app-announce-kicker { margin: 0 0 8px; font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: #fea090; font-weight: 700; }
+  .app-announce-card h2 { margin: 0 0 16px; font-size: clamp(30px, 6vw, 48px); line-height: 1.1; font-weight: 800;
+    background: linear-gradient(90deg, #fea090, #fd6043); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .app-announce-copy { margin: 0 0 28px; font-size: 18px; line-height: 1.5; color: #e2e8f0; }
+  .app-announce-cta { display: inline-block; padding: 16px 32px; border-radius: 9999px; font-size: 18px; font-weight: 800; color: #fff; text-decoration: none;
+    background: linear-gradient(90deg, #d92200, #fd6043); }
+  .app-announce-cta:hover, .app-announce-cta:focus-visible { filter: brightness(1.1); outline: 2px solid #fff; outline-offset: 3px; }
+  .app-announce-later { display: block; margin: 20px auto 0; background: none; border: 0; color: #cbd5e1; font-size: 16px; text-decoration: underline; cursor: pointer; padding: 8px; }
+  body.app-announce-open { overflow: hidden; }
+</style>
+
+<script is:inline>
+  (function () {
+    var KEY = 'ecu-app-announce-v1';
+    var el = document.getElementById('app-announce');
+    if (!el) return;
+    try { if (localStorage.getItem(KEY)) return; } catch (e) {}
+    var prev = null;
+    function close() {
+      el.hidden = true;
+      document.body.classList.remove('app-announce-open');
+      try { localStorage.setItem(KEY, String(Date.now())); } catch (e) {}
+      document.removeEventListener('keydown', onKey);
+      if (prev && prev.focus) prev.focus();
+    }
+    function onKey(ev) { if (ev.key === 'Escape') close(); }
+    prev = document.activeElement;
+    el.hidden = false;
+    document.body.classList.add('app-announce-open');
+    document.addEventListener('keydown', onKey);
+    Array.prototype.forEach.call(el.querySelectorAll('[data-app-announce-close]'), function (b) { b.addEventListener('click', close); });
+    var cta = el.querySelector('.app-announce-cta');
+    cta.addEventListener('click', function () { try { localStorage.setItem(KEY, String(Date.now())); } catch (e) {} });
+    var first = el.querySelector('.app-announce-close'); if (first) first.focus();
+  })();
+</script>
