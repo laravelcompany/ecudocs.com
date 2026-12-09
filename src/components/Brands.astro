@@ -62,12 +62,19 @@ const brands = limit ? allBrands.slice(0, limit) : allBrands;
                 class="block p-4 bg-white dark:bg-charcoal-800 border border-gray-200 dark:border-charcoal-700 rounded-lg shadow hover:shadow-md dark:hover:shadow-xl transition-shadow"
             >
                 {brand.logo && (
-                    <img
-                        src={brand.logo}
-                        alt={`${brand.name} logo ecu`}
-                        class="w-12 h-12 object-contain mb-3"
-                        loading="lazy"
-                    />
+                    <picture>
+                        <source srcset={brand.logo.replace(/\.jpg$/, ".avif")} type="image/avif" />
+                        <source srcset={brand.logo.replace(/\.jpg$/, ".webp")} type="image/webp" />
+                        <img
+                            src={brand.logo}
+                            alt={`${brand.name} logo ecu`}
+                            class="w-12 h-12 object-contain mb-3"
+                            width="120"
+                            height="120"
+                            loading="lazy"
+                            decoding="async"
+                        />
+                    </picture>
                 )}
                 <h3 class="font-semibold text-gray-900 dark:text-white mb-1">{brand.name}</h3>
                 {brand.description && (

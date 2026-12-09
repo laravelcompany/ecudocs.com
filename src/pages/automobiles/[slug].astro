@@ -77,12 +77,21 @@ const brandLogo = `/images/brands/${brandSlug}.jpg`;
 
         <div class="flex flex-col items-center text-center sm:flex-row sm:items-start sm:text-left gap-8">
           <div class="relative h-32 w-32 shrink-0 rounded-2xl bg-white p-4 shadow-xl sm:h-40 sm:w-40">
-            <img 
-              src={brandLogo} 
-              alt={`${brandName} logo`} 
-              class="h-full w-full object-contain"
-              onerror="this.src='/logo.png'"
-            />
+            <picture>
+              <source srcset={brandLogo.replace(/\.jpg$/, ".avif")} type="image/avif" />
+              <source srcset={brandLogo.replace(/\.jpg$/, ".webp")} type="image/webp" />
+              <img
+                src={brandLogo}
+                alt={`${brandName} logo`}
+                class="h-full w-full object-contain"
+                width="120"
+                height="120"
+                loading="eager"
+                fetchpriority="high"
+                decoding="async"
+                onerror="this.src='/logo.png'"
+              />
+            </picture>
           </div>
           <div class="max-w-3xl">
             <h1 class="text-4xl font-extrabold tracking-tight sm:text-5xl lg:text-6xl mb-4">
