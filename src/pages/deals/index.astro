@@ -6,7 +6,7 @@ import EmptyState from '../../components/deals/EmptyState.astro';
 import { categories, exportedAt } from '../../lib/deals.js';
 const cats = categories();
 const total = cats.reduce((n,c) => n+c.items.length,0);
-const canonical = 'https://ecudocs.com/deals';
+const canonical = 'https://ecudocs.com/deals/';
 ---
 <BaseLayout title="ECU tools and parts deals | ecudocs" description="ECU programmers, scanners and tools found on eBay UK, grouped by category." canonicalUrl={canonical}>
 <main class="deals-page"><header class="deals-hero"><div class="deals-wrap"><nav class="deals-breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">Deals</span></nav><p class="deals-eyebrow">Tools for the workshop</p><h1 class="deals-title">The right tools.<br/><em>A clearer choice.</em></h1><p class="deals-intro">Browse ECU programmers, diagnostic scanners and workshop accessories from eBay UK. Find your category, compare listings and check the details before you buy.</p><p class="deals-stat">{total} listings <span aria-hidden="true">·</span> {cats.length} categories <span aria-hidden="true">·</span> Listings last checked {new Date(exportedAt).toLocaleString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'UTC', timeZoneName: 'short' })}</p></div></header>

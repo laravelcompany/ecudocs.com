@@ -8,6 +8,8 @@ interface Props {
   canonicalUrl?: string;
   ogTitle?: string;
   ogDescription?: string;
+  ogImage?: string;
+  ogType?: string;
 }
 
 const {
@@ -17,15 +19,41 @@ const {
   canonicalUrl,
   ogTitle,
   ogDescription,
+  ogImage,
+  ogType,
 } = Astro.props;
 
 const siteUrl = "https://ecudocs.com/";
 const fullTitle = title.includes("EcuDocs") ? title : `${title} | EcuDocs.com`;
-const canonical = canonicalUrl 
+const canonicalRaw = canonicalUrl
   ? (canonicalUrl.startsWith("http") ? canonicalUrl : `${siteUrl}${canonicalUrl.replace(/^\//, "")}`)
   : `${siteUrl}${Astro.url.pathname.replace(/^\//, "")}`;
+const canonical = /\/$|\.[a-z0-9]+$/i.test(canonicalRaw) ? canonicalRaw : `${canonicalRaw}/`;
 const ogTitleText = ogTitle || fullTitle;
 const ogDescText = ogDescription || description;
+const ogImageAbs = ogImage
+  ? (ogImage.startsWith("http") ? ogImage : `${siteUrl}${ogImage.replace(/^\//, "")}`)
+  : `${siteUrl}og-default.png`;
+const ogTypeValue = ogType || "website";
+const siteJsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${siteUrl}#organization`,
+      name: "EcuDocs.com",
+      url: siteUrl,
+      logo: { "@type": "ImageObject", url: `${siteUrl}logo.png` },
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${siteUrl}#website`,
+      url: siteUrl,
+      name: "EcuDocs.com",
+      publisher: { "@id": `${siteUrl}#organization` },
+    },
+  ],
+};
 ---
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -49,10 +77,17 @@ const ogDescText = ogDescription || description;
 <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png" />
 
 <!-- Open Graph / Facebook -->
-<meta property="og:type" content="website" />
 <meta property="og:url" content={canonical} />
 <meta property="og:title" content={ogTitleText} />
 <meta property="og:description" content={ogDescText} />
+<meta property="og:image" content={ogImageAbs} />
+<meta property="og:site_name" content="EcuDocs.com" />
+<meta property="og:type" content={ogTypeValue} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={ogTitleText} />
+<meta name="twitter:description" content={ogDescText} />
+<meta name="twitter:image" content={ogImageAbs} />
+<script type="application/ld+json" set:html={JSON.stringify(siteJsonLd)} />
 
 
 <!-- Canonical URL -->

@@ -20,7 +20,7 @@ test('item slug strips pipes', () => assert.equal(itemSlug('v1|1234|0'), '1234')
 test('/deals landing exists with disclosure and canonical', () => {
   const html = read('deals/index.html');
   assert.match(html, /earns a commission from qualifying purchases/);
-  assert.match(html, /<link rel="canonical" href="https:\/\/ecudocs\.com\/deals"/);
+  assert.match(html, /<link rel="canonical" href="https:\/\/ecudocs\.com\/deals\/"/);
 });
 for (const p of products) {
   const path = `deals/${p.category}/${itemSlug(p.item_id)}/index.html`;
