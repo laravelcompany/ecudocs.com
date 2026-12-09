@@ -17,7 +17,9 @@ export async function getStaticPaths() {
 }
 
 const { post } = Astro.props;
-const html = marked.parse(post.data.content);
+const html = (await marked.parse(post.data.content))
+  .replace(/<h1(\s|>)/g, "<h2$1")
+  .replace(/<\/h1>/g, "</h2>");
 const description = (post.data.excerpt ?? post.data.content)
   .replace(/^#+\s+/gm, '')
   .replace(/[*_`>\[\]]/g, '')
