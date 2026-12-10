@@ -9,7 +9,7 @@ When your engine suddenly stops while you are driving and then starts again once
 
 ## What to Do If Your Engine Stalls
 
-If your car stalls while you are moving, remember that your power steering and brakes will still work, although they will require much more effort to use. It is important to stay calm in this situation. Shift your car into neutral and try starting it again. If you cannot restart it immediately, use the momentum of the car to safely move it to the side of the road. Turn on your hazard lights to make your vehicle visible. If you are stuck in heavy traffic, it is best to call for help.
+If your car stalls while you are moving, the first priority is controlling the vehicle. Your power steering and brakes will still work, but they will need much more effort, so grip the wheel firmly and be ready to press the brake pedal harder than usual. Stay calm, turn on your hazard lights, and use the car's momentum to guide it safely to the side of the road. Only once you are safely stopped should you try restarting the engine. If you are stuck in heavy traffic and cannot reach the roadside, stay in the car with your hazards on and call for assistance.
 
 ## Checking Warning Lights After a Stall
 

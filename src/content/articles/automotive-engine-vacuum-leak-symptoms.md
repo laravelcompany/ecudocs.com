@@ -5,7 +5,7 @@ pubDate: 2026-12-10
 source: "2CarPros"
 sourceTopic: "Comprehensive Guide to Identifying Engine Vacuum Leak Symptoms"
 ---
-If you notice strange behavior from your engine, you might be dealing with a vacuum leak. A vacuum leak happens when unmetered air gets into the engine, which messes up the careful balance between air and fuel that the engine computer manages. Normally, a healthy engine should maintain a certain amount of vacuum, about 15 to 18 inches at idle, which is measured by sensors like the MAF or MAP sensors.
+If you notice strange behavior from your engine, you might be dealing with a vacuum leak. A vacuum leak happens when unmetered air gets into the engine, which messes up the careful balance between air and fuel that the engine computer manages. The engine relies on a sealed intake to manage this balance, which the engine computer tracks through sensors such as the MAF (mass air flow) or MAP (manifold absolute pressure) sensor.
 
 ## What Signs to Watch For
 
