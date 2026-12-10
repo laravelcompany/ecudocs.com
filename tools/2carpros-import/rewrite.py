@@ -29,6 +29,8 @@ Hard rules:
 - Keep every safety warning from the source, rephrased, and never invent new procedures, torque values, or specifications.
 - Plain English: explain any jargon the first time it appears (for example, say "the engine's computer (ECU)").
 - 300-450 words of body, markdown, with two to four "##" section headings. No images, no links, no "Source:" line in the body.
+- No prices or cost figures anywhere: strip every dollar amount, price range, and repair-cost estimate. If cost matters, describe it in words ("cheap", "one of the more expensive repairs") without numbers.
+- The title must name the actual system or part the guide covers. Ambiguous titles like "Your Car's Air Filter" are wrong when the guide is about the cabin filter; say "Cabin Air Filter".
 - Also produce a clear plain-English title (not copied from the source title) and a one-sentence description (max 160 characters).
 
 Return your answer in exactly this plain-text format (no JSON, no code fences):
@@ -49,6 +51,51 @@ def norm(text):
 
 def similarity(a, b):
     return difflib.SequenceMatcher(None, norm(a), norm(b)).ratio()
+
+
+PRICE_RE = re.compile(r"(\$\s?\d|USD|\b\d+\s?(dollars|bucks)\b)", re.I)
+
+
+def strip_price_sentences(body):
+    """Drop any sentence containing a price figure; flag what was removed."""
+    removed = []
+    out = []
+    for para in body.split("\n"):
+        kept = []
+        for sent in re.split(r"(?<=[.!?])\s+", para):
+            if PRICE_RE.search(sent):
+                removed.append(sent.strip())
+            else:
+                kept.append(sent)
+        if kept:
+            out.append(" ".join(kept))
+    return "\n".join(out), removed
+
+
+STOP = {"how", "to", "a", "an", "the", "and", "or", "of", "in", "on", "your",
+        "guide", "fix", "fixing", "repair", "replace", "replacing", "check",
+        "checking", "symptoms", "signs", "bad", "top", "common", "what", "why",
+        "car", "automotive", "engine", "service", "problem", "problems"}
+
+
+def stem(w):
+    for suf in ("ing", "ed", "es", "s"):
+        if w.endswith(suf) and len(w) - len(suf) >= 4:
+            return w[: -len(suf)]
+    return w
+
+
+def title_topic_ok(slug, title):
+    """Two tiers. Hard fail: the title shares no content word with the
+    slug (fully off topic). Warn: some slug words are unrepresented
+    (synonyms, possessives, dropped disambiguators) - logged for the
+    mandatory human title review instead of silently accepted."""
+    words = [w for w in re.split(r"[-\s]+", slug.lower()) if w not in STOP and len(w) > 2]
+    t = " " + re.sub(r"[^a-z0-9 ]", " ", title.lower().replace("'s", "")) + " "
+    stems = {stem(w) for w in t.split()}
+    missing = [w for w in words if stem(w) not in stems]
+    hard_fail = bool(words) and len(missing) == len(words)
+    return hard_fail, missing
 
 
 def call_llm(key, model, prompt, retries=3):
@@ -166,13 +213,32 @@ def main(argv=None):
             print(f"[{i+1}/{len(raws)}] {slug}: ERROR {str(e)[:120]}", file=sys.stderr)
             continue
 
+        body, removed_prices = strip_price_sentences(answer["body"])
+        if removed_prices:
+            print(f"  {slug}: stripped {len(removed_prices)} price sentence(s)")
+        hard_fail, missing_words = title_topic_ok(slug, answer["title"])
+        if hard_fail:
+            log["entries"].append({"slug": slug, "status": "skipped_title_off_topic",
+                                   "title": answer["title"], "missing": missing_words})
+            print(f"[{i+1}/{len(raws)}] {slug}: SKIP - title {answer['title']!r} off topic; needs human review")
+            skipped += 1
+            continue
+        if missing_words:
+            print(f"  {slug}: title review note - drops {missing_words}")
+        if len(body.split()) < 120:
+            log["entries"].append({"slug": slug, "status": "skipped_too_short_after_price_strip"})
+            print(f"[{i+1}/{len(raws)}] {slug}: SKIP - body too short after price strip")
+            skipped += 1
+            continue
+
         rec = {"title": answer["title"], "description": answer["description"],
                "pubDate": raw["fetched_at"][:10], "source": "2CarPros", "sourceTopic": raw["title"]}
         OUT_DIR.mkdir(parents=True, exist_ok=True)
-        (OUT_DIR / f"{slug}.md").write_text(frontmatter(rec) + answer["body"] + "\n")
+        (OUT_DIR / f"{slug}.md").write_text(frontmatter(rec) + body + "\n")
         log["entries"].append({"slug": slug, "status": "written", "model": a.model,
                                "similarity": round(sim, 3), "source_url": raw["url"],
-                               "title": answer["title"]})
+                               "title": answer["title"],
+                               "prices_stripped": len(removed_prices), "title_missing": missing_words})
         done += 1
         print(f"[{i+1}/{len(raws)}] {slug}: written ({len(answer['body'].split())} words, sim {sim:.2f})")
         time.sleep(1)
