@@ -1,0 +1,57 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import BlogLeadscaptainPopup from '../../components/BlogLeadscaptainPopup.astro';
+import { getCollection } from 'astro:content';
+
+export async function getStaticPaths() {
+  const articles = await getCollection('articles');
+  if (!articles) return [];
+  return articles.map(entry => ({
+    params: { slug: entry.slug },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await entry.render();
+---
+
+<BaseLayout
+  title={`${entry.data.title} | Car Repair Guides`}
+  description={entry.data.description}
+  keywords={`${entry.data.title}, car repair guide, DIY car maintenance`}
+>
+  <main class="min-h-screen bg-gray-50 dark:bg-charcoal-900 pb-20">
+    <header class="bg-charcoal-500 py-16 text-white text-center border-b border-charcoal-600">
+      <div class="container mx-auto px-4 max-w-4xl">
+        <span class="inline-block px-3 py-1 rounded-full bg-tomato-500/20 text-tomato-400 text-[10px] font-black uppercase tracking-widest mb-6 border border-tomato-500/30">
+          Repair Guide
+        </span>
+        <h1 class="text-4xl md:text-5xl font-black tracking-tight mb-6 leading-tight">{entry.data.title}</h1>
+        <p class="text-xl text-charcoal-200 font-medium">
+          {entry.data.description}
+        </p>
+      </div>
+    </header>
+
+    <div class="container mx-auto px-4 py-16 max-w-4xl">
+      <article class="prose prose-lg dark:prose-invert prose-tomato max-w-none bg-white dark:bg-charcoal-800 p-8 md:p-16 rounded-3xl shadow-xl">
+        <Content />
+      </article>
+
+      {entry.data.source && (
+        <p class="mt-8 text-center text-xs text-charcoal-400">
+          Source: {entry.data.source}
+        </p>
+      )}
+
+      <div class="mt-12 text-center">
+        <a href="/articles/" class="inline-flex items-center gap-2 text-sm font-bold text-gray-500 hover:text-tomato-500 transition-colors uppercase tracking-widest bg-white dark:bg-charcoal-800 px-6 py-3 rounded-full shadow-sm hover:shadow-md border border-gray-100 dark:border-charcoal-700">
+          <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+          Back to Guides
+        </a>
+      </div>
+    </div>
+  </main>
+  <BlogLeadscaptainPopup />
+</BaseLayout>
