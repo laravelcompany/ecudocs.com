@@ -1,0 +1,44 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+const articles = await getCollection('articles');
+const sorted = articles.sort((a, b) => a.data.title.localeCompare(b.data.title));
+---
+
+<BaseLayout
+  title="Car Repair Guides for Everyday Drivers | EcuDocs.com"
+  description="Plain-English guides to common car repairs and maintenance, written for drivers without a mechanical background."
+  keywords="car repair guides, DIY car maintenance, plain English car repair, automotive guides"
+>
+  <main class="min-h-screen bg-gray-50 dark:bg-charcoal-900 pb-20">
+    <header class="bg-charcoal-500 py-16 text-white text-center">
+      <div class="container mx-auto px-4">
+        <h1 class="text-4xl font-extrabold tracking-tight mb-4 tracking-tight">
+          Car Repair <span class="text-tomato-500">Guides</span>
+        </h1>
+        <p class="text-charcoal-100 max-w-2xl mx-auto">
+          {sorted?.length || 0} plain-English guides to common repairs and maintenance, written for everyday drivers.
+        </p>
+      </div>
+    </header>
+
+    <div class="container mx-auto px-4 py-16">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        {sorted && sorted.map(article => (
+          <a href={`/articles/${article.slug}/`} class="group bg-white dark:bg-charcoal-800 p-8 rounded-3xl shadow-sm border border-gray-100 dark:border-charcoal-700 hover:shadow-2xl hover:-translate-y-1 transition-all flex flex-col h-full">
+            <div class="mb-6 h-12 w-12 rounded-xl bg-tomato-100 dark:bg-tomato-900/30 text-tomato-500 flex items-center justify-center">
+               <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+            </div>
+            <h3 class="text-xl font-black mb-3 text-gray-900 dark:text-white group-hover:text-tomato-500 transition-colors line-clamp-2">{article.data.title}</h3>
+            <p class="text-sm text-gray-500 dark:text-charcoal-300 leading-relaxed mb-6 flex-grow">{article.data.description}</p>
+            <div class="flex items-center justify-between border-t border-gray-50 dark:border-charcoal-700 pt-4 mt-auto">
+               <span class="text-[10px] font-black uppercase tracking-widest text-charcoal-400">Read Guide</span>
+               <span class="text-tomato-500 group-hover:translate-x-1 transition-transform">→</span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </main>
+</BaseLayout>

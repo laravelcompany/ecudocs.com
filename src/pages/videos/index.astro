@@ -1,0 +1,63 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import videos from '../../data/car-videos.json';
+
+const PLAYLIST = 'PLVFTDqC1_YxIfIIv1gWgKNiBylY7z1_Om';
+---
+
+<BaseLayout
+  title="Car Repair Training Videos | EcuDocs.com"
+  description="Watch our Car Repair Training video series: plain-English lessons on car electrics, engines, transmissions, suspension, brakes and chassis design."
+  keywords="car repair training, automotive videos, car electrics course, learn car repair"
+>
+  <main class="min-h-screen bg-gray-50 dark:bg-charcoal-900 pb-20">
+    <header class="bg-charcoal-500 py-16 text-white text-center">
+      <div class="container mx-auto px-4">
+        <h1 class="text-4xl font-extrabold tracking-tight mb-4 tracking-tight">
+          Car Repair <span class="text-tomato-500">Training</span> Videos
+        </h1>
+        <p class="text-charcoal-100 max-w-2xl mx-auto">
+          {videos.length} plain-English video lessons covering car electrics, engines, transmissions, suspension, brakes and chassis design.
+        </p>
+      </div>
+    </header>
+
+    <div class="container mx-auto px-4 py-16 max-w-5xl">
+      <div class="aspect-video w-full rounded-3xl overflow-hidden shadow-xl mb-16">
+        <iframe
+          class="w-full h-full"
+          src={`https://www.youtube.com/embed/videoseries?list=${PLAYLIST}`}
+          title="Car Repair Training playlist"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen
+          loading="lazy"
+        ></iframe>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        {videos.map((video, i) => (
+          <a href={`https://www.youtube.com/watch?v=${video.id}&list=${PLAYLIST}`} target="_blank" rel="noopener" class="group bg-white dark:bg-charcoal-800 rounded-3xl shadow-sm border border-gray-100 dark:border-charcoal-700 hover:shadow-2xl hover:-translate-y-1 transition-all flex flex-col h-full overflow-hidden">
+            <div class="relative">
+              <img src={`https://i.ytimg.com/vi/${video.id}/mqdefault.jpg`} alt={video.title} class="w-full aspect-video object-cover" loading="lazy" />
+              <span class="absolute top-3 left-3 px-2 py-1 rounded-lg bg-charcoal-900/80 text-white text-[10px] font-black uppercase tracking-widest">
+                Lesson {videos.length - i}
+              </span>
+            </div>
+            <div class="p-6 flex flex-col flex-grow">
+              <h3 class="text-lg font-black mb-2 text-gray-900 dark:text-white group-hover:text-tomato-500 transition-colors line-clamp-2">{video.title}</h3>
+              <p class="text-sm text-gray-500 dark:text-charcoal-300 leading-relaxed flex-grow">{video.blurb}</p>
+              <div class="flex items-center justify-between border-t border-gray-50 dark:border-charcoal-700 pt-4 mt-4">
+                 <span class="text-[10px] font-black uppercase tracking-widest text-charcoal-400">Watch Lesson</span>
+                 <span class="text-tomato-500 group-hover:translate-x-1 transition-transform">→</span>
+              </div>
+            </div>
+          </a>
+        ))}
+      </div>
+
+      <p class="mt-12 text-center text-xs text-charcoal-400">
+        Videos from the <a href="https://www.youtube.com/@laravelcompany" target="_blank" rel="noopener" class="underline hover:text-tomato-500">Laravel Company</a> Car Repair Training series on YouTube.
+      </p>
+    </div>
+  </main>
+</BaseLayout>
