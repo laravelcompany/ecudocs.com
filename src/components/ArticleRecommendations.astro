@@ -1,0 +1,46 @@
+---
+import feed from '../data/article-affiliate.json';
+import { recommendations } from '../lib/article-affiliate.js';
+
+interface Props { collection: 'blog' | 'how-to'; slug: string; }
+const { collection, slug } = Astro.props;
+const result = recommendations(feed, `${collection}/${slug}`);
+---
+{result && (
+  <section class="recommendations" aria-labelledby="recommended-products-title"
+    data-article-affiliate data-expires-at={result.expiresAt}>
+    <h2 id="recommended-products-title">Recommended Products</h2>
+    <p>These products relate to the checks or maintenance covered above. Check fit and suitability before buying.</p>
+    <p class="disclosure"><strong>Affiliate disclosure:</strong> EcuDocs may earn a commission from qualifying purchases through these links.
+      Prices and availability can change. Listings checked <time datetime={result.verifiedDate}>{result.verifiedDate}</time>.</p>
+    <ul class="product-grid" role="list">
+      {result.cards.map((card) => (
+        <li class="product">
+          {card.image && <img src={card.image} alt="" width="240" height="132" loading="lazy" decoding="async" referrerpolicy="no-referrer" />}
+          <h3>{card.title}</h3>
+          <p>{card.reason}</p>
+          <p>{card.benefit}</p>
+          <div class="buy">
+            {card.price && <span class="price">{card.price}</span>}
+            <a href={card.url} rel="sponsored nofollow" aria-label={`View product on eBay: ${card.title}`}>View product on eBay</a>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}
+<style>
+  .recommendations { margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid color-mix(in srgb, currentColor 20%, transparent); }
+  h2 { margin: 0 0 .4rem; font-size: 1.5rem; font-weight: 800; line-height: 1.2; }
+  .disclosure { margin: .9rem 0 1.25rem; font-size: .875rem; }
+  .product-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; padding: 0; list-style: none; }
+  .product { display: flex; flex-direction: column; align-items: start; gap: .55rem; min-width: 0; padding: 1rem; border: 1px solid color-mix(in srgb, currentColor 20%, transparent); border-radius: .85rem; }
+  .product img { width: 100%; height: 8.25rem; object-fit: contain; background: white; border-radius: .5rem; }
+  h3 { font-size: 1rem; font-weight: 800; line-height: 1.3; overflow-wrap: anywhere; }
+  .product p { font-size: .9rem; line-height: 1.5; overflow-wrap: anywhere; }
+  .buy { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin-top: auto; padding-top: .35rem; }
+  .price, a { font-weight: 700; }
+  a { text-decoration: underline; text-decoration-thickness: .12em; text-underline-offset: .2em; }
+  a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+  @media (max-width: 600px) { .product-grid { grid-template-columns: minmax(0, 1fr); } }
+</style>
