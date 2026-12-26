@@ -3,6 +3,7 @@ import { legacyRedirectResponse } from './legacy-redirects.js';
 import { blogBatchKey } from "./blog-kv-hash.js";
 import { EmailMessage } from "cloudflare:email";
 import { handleContact } from "./contact.js";
+import { filterExpiredRecommendations } from "./lib/article-affiliate.js";
 
 // ecudocs.com front door.
 // - /blog/<id>-<slug> post pages are served from KV (batched, written at
@@ -25,19 +26,24 @@ export default {
         const batch = await env.BLOG_KV.get(blogBatchKey(slug), "json");
         const html = batch && batch[slug];
         if (html) {
-          return new Response(html, {
+          return filterExpiredRecommendations(new Response(html, {
             status: 200,
             headers: {
               "content-type": "text/html; charset=utf-8",
               "cache-control": "public, max-age=3600",
             },
-          });
+          }));
         }
         return new Response("Not found", { status: 404 });
       } catch (err) {
         return new Response("Blog temporarily unavailable", { status: 502 });
       }
     }
-    return env.STATIC.fetch(request);
+    const response = await env.STATIC.fetch(request);
+    const guide = url.pathname.match(/^\/how-to\/([^/.]+)\/?(?:index\.html)?$/);
+    if (guide && !/^\d+$/.test(guide[1])) {
+      return filterExpiredRecommendations(response);
+    }
+    return response;
   },
 };
