@@ -9,6 +9,18 @@ const manuals = defineCollection({
   })
 });
 
+
+const articles = defineCollection({
+  type: 'content',
+  schema: z.object({
+    title: z.string(),
+    description: z.string().optional(),
+    pubDate: z.coerce.date().optional(),
+    source: z.string().optional(),
+    sourceTopic: z.string().optional(),
+  })
+});
+
 const qaPostSchema = z.object({
   title: z.string(),
   date: z.coerce.date(),
@@ -31,4 +43,4 @@ const howto = defineCollection({
   schema: qaPostSchema,
 });
 
-export const collections = { manuals, qa, howto };
+export const collections = { manuals, articles, qa, howto };
