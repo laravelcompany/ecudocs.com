@@ -35,6 +35,8 @@ class Topic:
     support: str
     slots: tuple
     exclude_title: str = ""
+    exclude_primary_heading: str = ""
+    primary_heading_only: bool = False
 
 
 TOPICS = (
@@ -56,9 +58,10 @@ TOPICS = (
         Slot("flare-wrench", "metric brake line flare nut spanner set", r"flare nut.{0,16}(?:wrench|spanner)|(?:wrench|spanner).{0,16}flare nut", "A flare-nut spanner may help where the service procedure requires loosening a brake pipe fitting.", "Check the specific fitting size; it is not the tool for every bleed screw.", article_cue=r"brake (?:line|pipe) (?:fitting|nut)|flare nut"),
         Slot("bleed-bottle", "brake bleeding catch bottle hose", r"brake.{0,24}bleed\w*.{0,19}(?:catch )?bottle|bottle.{0,28}brake.{0,16}bleed\w*", "A dedicated catch bottle can collect old fluid during the vehicle's bleeding procedure.", "Helps contain discharged fluid for disposal.", r"bicycle|bike|reservoir cap"),
     )),
-    Topic(r"obd(?: ii| 2|ii|2)? |obd(?: ii| 2|ii|2)?$|diagnostic (?:trouble )?codes?|engine (?:fault )?code reader", r"scanner|diagnostic|trouble codes?|fault codes?|check engine|codes?|live data", (
+    Topic(r"obd(?: ii| 2|ii|2)?|diagnostic (?:trouble )?codes?|engine (?:fault )?code reader|(?:read\w*|retriev\w*|clear\w*|reset\w*|diagnos\w*) .{0,18}dtcs?|(?:read|reset|clear) dtcs?", r"scanner|diagnostic|trouble codes?|fault codes?|check engine|codes?|live data", (
         Slot("obd-reader", "standalone OBD2 EOBD code reader scanner", r"(?:obd ?(?:2|ii)|eobd).{0,25}(?:code reader|scanner)|(?:code reader|scanner).{0,25}(?:obd ?(?:2|ii)|eobd)", "A compatible code reader is relevant for retrieving the diagnostic codes discussed in the article.", "Check the car, model year and modules it supports. A code is not a diagnosis.", r"immobilis\w*|key programm\w*|ecu programm\w*|remap\w*|tuning|cable only|extension|adapter only|software only"),
-    ), exclude_title=r"(?:can not|cannot|won t|will not|fails? to).{0,12}(?:detect|connect|reset|read)|not detect|no communication"),
+    ), exclude_title=r"(?:can not|cannot|won t|will not|fails? to).{0,12}(?:detect|connect|reset|read)|not detect|no communication",
+       exclude_primary_heading=r"deactivat\w*|disabl\w*|delet\w*|dtcs? off|suppress\w*|bypass\w*", primary_heading_only=True),
     Topic(r"(?:engine |motor )?oil chang\w*|chang\w*.{0,24}engine oil|drain.{0,14}engine oil", r"oil filter|drain plug|sump|oil pan|used oil", (
         Slot("oil-drain-pan", "car engine oil drain pan container", r"oil drain (?:pan|tray|container)|drain (?:pan|tray|container).{0,12}oil", "A drain pan is relevant for catching used oil during an oil change.", "Choose a capacity above the vehicle's oil fill volume.", r"sump plug|replacement plug|transmission pan|gasket"),
         Slot("oil-filter-wrench", "car oil filter wrench tool", r"oil filter.{0,16}(?:wrench|spanner|pliers)|(?:wrench|spanner|pliers).{0,16}oil filter", "A filter wrench can help remove a serviceable oil filter or housing.", "Check the filter diameter and design before buying.", r"filter only|drain plug"),
@@ -75,13 +78,24 @@ def analyze(article):
     title = normalize(article.get("title") or "")
     heading_pairs = re.findall(r"^[ \t]{0,3}#{1,6}[ \t]+(.+)$|<h[1-6][^>]*>(.*?)</h[1-6]>", content, re.M | re.I)
     headings = [normalize(markdown or html) for markdown, html in heading_pairs[:24]]
+    primary_heading = headings[0] if headings else ""
     body = normalize(re.sub(r"<[^>]+>", " ", content))
     ranked = []
     for priority, topic in enumerate(TOPICS):
         title_hit = matches(topic.primary, title)
-        score = 3 * title_hit + sum(matches(topic.primary, h) for h in headings)
-        if score and matches(topic.support, body) and not (topic.exclude_title and matches(topic.exclude_title, title)):
-            ranked.append((-score, priority, topic))
+        # Later scan-tool references are often incidental to programming,
+        # sourcing or authenticity. Require primary intent for OBD tools only.
+        allowed_headings = headings[:1] if topic.primary_heading_only else headings
+        score = 3 * title_hit + sum(matches(topic.primary, h) for h in allowed_headings)
+        if not score or not matches(topic.support, body):
+            continue
+        if topic.exclude_title and matches(topic.exclude_title, title):
+            continue
+        if topic.exclude_primary_heading and (
+            matches(topic.exclude_primary_heading, title) or matches(topic.exclude_primary_heading, primary_heading)
+        ):
+            continue
+        ranked.append((-score, priority, topic))
     if not ranked:
         return ()
     # Do not dilute an article's primary task with incidental matches.
