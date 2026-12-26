@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleRecommendations from '../../components/ArticleRecommendations.astro';
 import { getCollection } from 'astro:content';
 import { marked } from 'marked';
 import * as fs from 'node:fs';
@@ -54,6 +55,7 @@ const description = (post.data.excerpt ?? post.data.content)
           ))}
         </div>
       )}
+      <ArticleRecommendations collection="blog" slug={post.id} />
     </div>
   </article>
 </BaseLayout>
