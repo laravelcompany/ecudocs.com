@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleRecommendations from '../../components/ArticleRecommendations.astro';
 import { getCollection } from 'astro:content';
 import { marked } from 'marked';
 import { fixText, cleanTitle } from '../../lib/howto.js';
@@ -54,6 +55,7 @@ const description = fixText(post.data.excerpt ?? post.data.content)
           ))}
         </div>
       )}
+      <ArticleRecommendations collection="how-to" slug={post.id} />
     </div>
   </article>
 </BaseLayout>
