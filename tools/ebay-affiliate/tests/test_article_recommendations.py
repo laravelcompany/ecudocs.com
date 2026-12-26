@@ -67,6 +67,17 @@ class ArticleRecommendationsTest(unittest.TestCase):
         self.assertEqual(analyze({'title': title, 'content': 'The sticker says 32 PSI before travel.'}), ())
         self.assertEqual(analyze({'title': 'Was that hydrogen gas?', 'content': 'Gas appears in a chemistry class.'}), ())
 
+    def test_obd_uses_primary_intent_not_late_mentions(self):
+        expected = {
+            'how-to/1013-mpps-v13-can-i-readreset-dtc-topic_id5725': ('obd-reader',),
+            'how-to/1148-ebay-conman-beware-topic_id6616': (),
+            'how-to/1039-whats-the-best-tool-to-remap-edc16-bmw535d-topic_i': (),
+            'how-to/1163-need-help-with-dtc-code-topic_id5521': (),
+        }
+        for key, article in rec.read_articles(rec.REPO, list(expected)).items():
+            with self.subTest(key=key):
+                self.assertEqual(analyze(article), expected[key])
+
     def test_marketplace_filter_checks_item_availability_id_affiliate_link_and_title(self):
         slot = SLOTS['hydrogen-detector']
         item = candidate(123456789011, 'Hydrogen H2 Gas Leak Detector', 'https://i.ebayimg.com/example.jpg')
